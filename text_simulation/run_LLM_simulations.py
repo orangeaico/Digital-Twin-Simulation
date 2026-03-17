@@ -19,6 +19,13 @@ def load_config(config_path):
         config_data = yaml.safe_load(f)
     return config_data
 
+
+def resolve_runtime_path(base_dir, configured_path):
+    """Resolve config paths while allowing absolute overrides."""
+    if os.path.isabs(configured_path):
+        return configured_path
+    return os.path.join(base_dir, configured_path)
+
 def get_output_path(base_output_dir, persona_id, question_id):
     persona_output_folder = os.path.join(base_output_dir, persona_id)
     os.makedirs(persona_output_folder, exist_ok=True)
@@ -210,8 +217,8 @@ if __name__ == "__main__":
     
     prompts_root_dir = config_values.get('input_folder_dir', './text_simulation_input_with_context')
     base_output_dir = config_values.get('output_folder_dir', './text_simulation_output_with_context')
-    prompts_root_dir = os.path.join("./text_simulation", prompts_root_dir)
-    base_output_dir = os.path.join("./text_simulation", base_output_dir)
+    prompts_root_dir = resolve_runtime_path("./text_simulation", prompts_root_dir)
+    base_output_dir = resolve_runtime_path("./text_simulation", base_output_dir)
     provider = config_values.get('provider', 'gemini')
     num_workers = config_values.get('num_workers', 5)
     max_retries_for_sequence = config_values.get('max_retries', 3) # Renamed for clarity: retries for the whole sequence
